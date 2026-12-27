@@ -1,0 +1,125 @@
+# mode-daemon configuration template
+# Copy this file to `config.toml` (in repo root, next to mode-daemon.exe, or in %LOCALAPPDATA%\mode-daemon\config.toml)
+# and adapt the paths, launchers, and profiles to match your laptop.
+# Saving `config.toml` hot-reloads automatically within `poll_interval_ms` (no restart needed).
+
+[general]
+poll_interval_ms = 2000
+revert_cooldown_secs = 20
+log_level = "info" # "error" | "warn" | "info" | "debug"
+
+[paths]
+# Leave commented out for automatic detection, or set explicit paths for your machine:
+# wallpaper_engine_exe = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\wallpaper_engine\\wallpaper64.exe"
+# lite_wallpaper_runtime_exe = "C:\\Users\\<YourUser>\\AppData\\Local\\Programs\\LiteWallpaper\\LiteWallpaper.Runtime.exe"
+# laragon_root = "C:\\laragon"
+# steam_dir = "C:\\Program Files (x86)\\Steam"
+
+[laragon]
+mysql_user = "root"
+# mysql_password = ""
+# mysql_port = 3306
+graceful_timeout_secs = 10
+# Only services actively running under `laragon_root` will be gracefully stopped and restarted on revert.
+services = ["mysqld.exe", "httpd.exe", "nginx.exe", "redis-server.exe"]
+
+[eco_qos]
+# Priority class paired with Windows 11 EcoQoS (ProcessPowerThrottling):
+# - "below_normal" (default): saves CPU while keeping Discord voice smooth under heavy load
+# - "idle": strict Windows Task Manager green-leaf Efficiency Mode
+# - "keep": apply ProcessPowerThrottling only without changing priority class
+priority = "below_normal"
+
+[idle_launcher_tamer]
+enabled = true
+idle_timeout_mins = 20
+mode = "throttle" # "off" | "throttle" | "auto_shutdown"
+targets = ["steam.exe", "steamwebhelper.exe", "HYP.exe", "EpicGamesLauncher.exe"]
+# Skip taming while launcher I/O exceeds this rate (protects active downloads/updates).
+io_activity_threshold_bytes_per_sec = 65536
+
+[[profiles]]
+name = "game"
+priority = 100
+
+[profiles.triggers]
+# Monitors HKCU\Software\Valve\Steam\RunningAppID > 0 (0 while idle/browsing/downloading).
+steam_running_game = true
+# Ignore non-game Steam utilities (431960 = Wallpaper Engine; add desktop widgets/tools here).
+steam_ignore_app_ids = [431960]
+# Emulators / launchers that should activate Game Mode immediately when running.
+launchers_direct = ["dnplayer.exe"]
+# Launchers whose spawned child game processes activate Game Mode (safe when launcher idles in tray).
+launcher_children = [
+    "HYP.exe",
+    "EpicGamesLauncher.exe",
+    "RiotClientServices.exe",
+]
+# Optional: standalone game library folders on your laptop (any non-ignored .exe under these folders triggers Game Mode).
+game_dirs = []
+# Optional: launcher/tool sub-folders inside `game_dirs` to exclude from triggering Game Mode.
+ignore_dirs = []
+# Optional: explicit standalone game executable names (e.g. ["MyGame.exe"]).
+processes = []
+# Helper / web-engine / crash-handler processes that must never trigger Game Mode.
+ignore_processes = [
+    "steamwebhelper.exe",
+    "QtWebEngineProcess.exe",
+    "ZFGameBrowser.exe",
+    "UnityCrashHandler64.exe",
+    "CrashReportClient.exe",
+    "EpicWebHelper.exe",
+    "UnrealCEFSubProcess.exe",
+    "RiotClientUx.exe",
+    "RiotClientUxRender.exe",
+]
+# Optional fallback for unlisted exclusive-fullscreen Direct3D games.
+detect_d3d_fullscreen = false
+fullscreen_ignore_processes = [
+    "chrome.exe",
+    "brave.exe",
+    "msedge.exe",
+    "firefox.exe",
+    "vlc.exe",
+    "mpv.exe",
+    "POWERPNT.EXE",
+    "explorer.exe",
+]
+
+[profiles.actions]
+pause_wallpaper_engine = true
+pause_lite_wallpaper = true
+# Classic Power Plan ("high_performance", "balanced", "power_saver", OEM name, or GUID).
+# On Modern Standby Win11 laptops that hide classic High Performance, automatically falls back
+# to Windows Power Mode Overlay ("Best Performance") and restores the previous overlay on revert.
+power_plan = "high_performance"
+# Optional explicit Windows 10/11 Power Mode slider override: "best_performance" | "balanced" | "best_power_efficiency"
+# power_mode = "best_performance"
+stop_laragon = true
+throttle_processes = ["chrome.exe", "brave.exe", "Discord.exe", "Code.exe"]
+
+[[profiles]]
+name = "focus_recording"
+priority = 80
+
+[profiles.triggers]
+processes = ["obs64.exe", "Zoom.exe"]
+
+[profiles.actions]
+pause_wallpaper_engine = true
+pause_lite_wallpaper = true
+stop_laragon = false
+throttle_processes = []
+
+[[profiles]]
+name = "heavy_dev"
+priority = 50
+
+[profiles.triggers]
+processes = ["VirtualBoxVM.exe", "studio64.exe"]
+
+[profiles.actions]
+pause_wallpaper_engine = true
+pause_lite_wallpaper = true
+stop_laragon = false
+throttle_processes = []

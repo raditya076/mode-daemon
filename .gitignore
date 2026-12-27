@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+*.pdb
+*.log
+state.json
+state.json.tmp
+state.json.bak
+# Local machine-specific configuration (keep personal paths/passwords out of Git).
+# Copy config.example.toml -> config.toml and customize per laptop.
+config.toml
